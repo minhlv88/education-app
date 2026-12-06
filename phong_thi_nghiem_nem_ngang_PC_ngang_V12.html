@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển động ném ngang – Bản PC ngang – bố cục gọn</title>
+<style>
+:root{
+  --navy:#194b39;--blue:#287b54;--green:#258653;--orange:#cf4148;
+  --red:#cf4148;--ink:#203a30;--muted:#687c71;--line:#dce8df;--paper:#fff;--bg:#eef4ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#174b38,#267b50);color:#fff;padding:13px 16px 14px;text-align:center}
+.kicker{font-size:10px;letter-spacing:.17em;color:#cce8d5;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(22px,5vw,30px);letter-spacing:-.035em;margin:4px 0 1px}
+header p{display:none}
+main{width:min(100%,680px);margin:0 auto;padding:10px 10px 8px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #193d500c;margin-bottom:10px}
+.ph{padding:10px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ph b{font-size:12px;letter-spacing:.02em}
+.model-panel{margin-top:13px;margin-bottom:13px}
+.canvasbox{padding:7px 4px;background:#f7fafb}
+canvas{display:block;width:100%;height:auto;border-radius:8px;background:#f6fbfd;touch-action:none;cursor:crosshair}
+.controls{padding:9px 12px 11px}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 13px}
+.control label{display:flex;justify-content:space-between;gap:5px;font-size:10px;font-weight:700;margin-bottom:3px}
+.control output{color:#176f9d;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--green);margin:0}
+.actions{display:flex;gap:7px;margin-top:9px}
+button{font-family:inherit;border:0;border-radius:9px;padding:10px 8px;font-size:11px;font-weight:750;letter-spacing:.01em;line-height:1.25;cursor:pointer;flex:1}
+.primary{background:#258653;color:#fff}.secondary{background:#edf2ee;color:#29483a}.secondary:last-child{background:#fff0f0;color:#b63840}
+.toggles{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+.toggles label{display:flex;align-items:center;gap:5px}.toggles input{accent-color:var(--blue)}
+.derivation{padding:9px 12px 11px;display:grid;gap:8px}
+.equation-group{padding:8px 9px;border-radius:10px;border:1px solid var(--line)}
+.equation-group.blue-group{background:#f1f8f3;border-color:#b7d9c2}
+.equation-group.green-group{background:#fff5f4;border-color:#edc2c3}
+.equation-group.orange-group{background:#fdf2f1;border-color:#edc2c3}
+.group-name{font-size:12px;font-weight:800;margin:0 0 5px}
+.blue-name{color:#287b54}.green-name{color:#bf3f46}.orange-name{color:#bf3f46}
+.eq-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,112px);align-items:center;gap:6px;min-height:31px}
+.eq-row + .eq-row{margin-top:2px}
+.math{min-width:0;color:#172f40;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","DejaVu Math TeX Gyre",serif;font-size:clamp(15px,3.8vw,18px);line-height:1.45;overflow:visible}.math math{font-size:1em}
+
+.value{justify-self:end;text-align:right;white-space:nowrap;color:#26764e;font-size:clamp(12px,3.2vw,15px);font-weight:800;font-variant-numeric:tabular-nums}
+.value .unit{font-size:.78em;font-weight:600;color:#637b89;margin-left:2px}
+.value.empty{color:#9aabb5;font-weight:500}
+.speed-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,112px);align-items:center;gap:6px}
+.landing-rows{padding:5px 13px 9px}
+.landing-row{display:grid;grid-template-columns:minmax(88px,.9fr) minmax(0,1.5fr) minmax(70px,auto);align-items:center;gap:7px;padding:10px 1px;border-bottom:1px solid #e3ebef}
+.landing-row:last-child{border-bottom:0}
+.landing-label{font-size:11px;font-weight:750;color:#536d7c;line-height:1.35}
+.landing-equation{min-width:0;display:flex;justify-content:center;align-items:center}
+
+.landing-equation .math{font-size:clamp(14px,3.5vw,17px);white-space:nowrap}
+.landing-value{justify-self:end;text-align:right;white-space:nowrap;color:#26764e;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.landing-value .unit{font-size:9px;font-weight:600;color:#607787;margin-left:2px}
+.note{font-size:10px;color:#728592;line-height:1.45;padding:0 3px 7px}
+@media(max-width:390px){
+ main{padding-left:7px;padding-right:7px}
+ .landing-row{grid-template-columns:78px minmax(0,1fr) 64px;gap:4px}
+ .landing-label{font-size:10px}
+ .landing-equation .math{font-size:13.5px}
+ .landing-value{font-size:12px}
+ .eq-row{grid-template-columns:minmax(0,1fr) 78px}
+ .math{font-size:15px}
+}
+
+.copyright{width:min(100%,680px);margin:0 auto;padding:4px 16px 14px;text-align:center;color:#718278;font-size:10px;line-height:1.5}
+.copyright strong{display:block;color:#365b48;font-size:11px;letter-spacing:.02em;margin-bottom:3px}
+.copyright p{margin:0}
+@media(max-width:390px){.copyright{font-size:9px;padding-left:12px;padding-right:12px}}
+
+/* Desktop landscape layout */
+@media (min-width: 900px) {
+  header{padding:16px 24px 17px}
+  .kicker{font-size:11px}
+  h1{font-size:30px}
+  main{
+    width:min(100% - 40px, 1440px);
+    padding:18px 0 8px;
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(430px,.88fr);
+    grid-template-areas:
+      "controls controls"
+      "model analysis"
+      "model landing"
+      "challenge challenge"
+      "note note";
+    gap:14px 16px;
+    align-items:stretch;
+  }
+  main > .panel:nth-of-type(1){grid-area:controls;margin:0}
+  .model-panel{grid-area:model;margin:0;align-self:stretch;display:flex;flex-direction:column}
+  .model-panel .canvasbox{flex:1;display:flex;align-items:center}
+  .model-panel canvas{max-height:100%;object-fit:contain}
+  main > .panel:nth-of-type(3){grid-area:analysis;margin:0}
+  #landingPanel{grid-area:landing;margin:0}
+  #challengePanel{grid-area:challenge;margin:0}
+  .note{grid-area:note;padding:0 3px 4px;font-size:11px}
+  .controls{padding:12px 16px 13px}
+  .control-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;align-items:end}
+  .control label{font-size:12px;margin-bottom:5px}
+  .control output{font-size:12px}
+  .actions{max-width:430px;margin:12px 0 0 auto}
+  button{font-size:12px;padding:11px 12px}
+  .toggles{font-size:11px;margin-top:-28px;max-width:55%}
+  .ph{padding:12px 16px}
+  .ph b{font-size:13px}
+  .canvasbox{padding:9px}
+  .derivation{padding:12px;gap:10px}
+  .equation-group{padding:11px 13px}
+  .group-name{font-size:13px;margin-bottom:7px}
+  .eq-row{min-height:38px;grid-template-columns:minmax(0,1fr) minmax(105px,135px);gap:10px}
+  .math{font-size:clamp(18px,1.55vw,22px)}
+  .value{font-size:15px}
+  .speed-row{grid-template-columns:minmax(0,1fr) minmax(105px,135px);gap:10px}
+  .landing-rows{padding:7px 16px 12px}
+  .landing-row{grid-template-columns:minmax(125px,.85fr) minmax(0,1.5fr) minmax(90px,auto);gap:10px;padding:13px 1px}
+  .landing-label{font-size:12px}
+  .landing-equation .math{font-size:clamp(17px,1.4vw,20px)}
+  .landing-value{font-size:15px}
+  .copyright{width:min(100% - 40px,1440px);font-size:11px;padding:4px 16px 14px}
+  .copyright strong{font-size:12px}
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  main{grid-template-columns:minmax(0,1fr) minmax(370px,.95fr);width:calc(100% - 28px);gap:12px}
+  .toggles{max-width:48%;font-size:10px}
+  .math{font-size:18px}
+  .landing-equation .math{font-size:16px}
+}
+
+
+/* Compact right-side panels: keep analysis and landing results within the model height */
+@media (min-width: 900px) {
+  main{grid-template-columns:minmax(0,1.12fr) minmax(430px,.88fr);gap:10px 14px}
+  .derivation{padding:7px 9px 8px;gap:6px}
+  .equation-group{padding:6px 9px;border-radius:9px}
+  .group-name{font-size:11px;margin:0 0 3px}
+  .eq-row{min-height:27px;grid-template-columns:minmax(0,1fr) minmax(92px,118px);gap:6px}
+  .eq-row + .eq-row{margin-top:0}
+  .math{font-size:clamp(16px,1.25vw,18px);line-height:1.25}
+  .value{font-size:13px}
+  .speed-row{grid-template-columns:minmax(0,1fr) minmax(92px,118px);gap:6px}
+  .landing-rows{padding:3px 12px 5px}
+  .landing-row{grid-template-columns:minmax(112px,.85fr) minmax(0,1.5fr) minmax(78px,auto);gap:6px;padding:7px 1px}
+  .landing-label{font-size:10px;line-height:1.2}
+  .landing-equation .math{font-size:clamp(14px,1.15vw,16px);line-height:1.2}
+  .landing-value{font-size:13px}
+  #landingPanel .ph{padding:9px 13px}
+  #landingPanel .ph b{font-size:12px}
+  .model-panel .ph{padding:10px 14px}
+  .canvasbox{padding:7px}
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  .math{font-size:16px}
+  .landing-equation .math{font-size:14px}
+  .landing-row{grid-template-columns:minmax(95px,.8fr) minmax(0,1.4fr) minmax(72px,auto)}
+}
+
+
+.challenge-intro{padding:12px 15px 2px;color:#63766b;font-size:12px}
+.challenge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 14px 15px}
+.challenge-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;min-height:132px;padding:15px;border:1px solid;border-radius:13px;flex:auto;color:#203a30;transition:transform .15s,box-shadow .15s}
+.challenge-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #173c2918}
+.challenge-card span{font-size:10px;font-weight:850;letter-spacing:.12em}
+.challenge-card strong{font-size:14px;line-height:1.35}
+.challenge-card small{font-size:11px;color:#53685d;line-height:1.4}
+.challenge-card em{font-style:normal;font-size:11px;font-weight:800;margin-top:auto}
+.mc-card{background:#eff8ef;border-color:#c5e3c5}.mc-card span,.mc-card em{color:#317d43}
+.tf-card{background:#eef6ff;border-color:#c7dcf3}.tf-card span,.tf-card em{color:#326fa8}
+.short-card{background:#fff6e9;border-color:#f0d8b1}.short-card span,.short-card em{color:#a96a20}
+.quiz-modal{display:none;position:fixed;inset:0;z-index:1000;background:#10251dcc;padding:18px;align-items:center;justify-content:center}
+.quiz-modal.open{display:flex}
+.quiz-dialog{width:min(920px,100%);max-height:92vh;background:#fff;border-radius:18px;box-shadow:0 20px 70px #061b1b66;display:flex;flex-direction:column;overflow:hidden}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #e1eae3;background:#f8fbf8}
+.quiz-head small{font-size:10px;letter-spacing:.12em;color:#43805a;font-weight:850}
+.quiz-head h2{font-size:19px;margin:4px 0 0;color:#203a30}
+.quiz-close{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#eaf0eb;color:#29483a;font-size:25px;padding:0}
+.quiz-body{padding:14px 20px;overflow:auto}
+.question{padding:13px 0;border-bottom:1px solid #e7eee8}
+.question:last-child{border-bottom:0}
+.question h3{font-size:13px;line-height:1.55;margin:0 0 9px;color:#243c30}
+.qtag{font-size:10px;color:#688174;font-weight:800;margin-right:6px}
+.option{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;font-size:12px;line-height:1.45;cursor:pointer}
+.option:hover{background:#f3f8f3}.option input{margin-top:2px;accent-color:#258653}
+.tf-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.short-input{width:min(240px,100%);padding:10px;border:1px solid #cbd9ce;border-radius:9px;font:inherit;font-size:13px}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid #e1eae3;background:#fbfdfb}
+.quiz-foot span{font-size:11px;color:#718278}.quiz-foot button{flex:0 0 150px}
+.quiz-result{padding:16px 20px;background:#f0f8f0;border-top:1px solid #cfe4d0;font-size:15px;font-weight:800;color:#276b3c}
+.quiz-result small{display:block;font-size:11px;font-weight:500;color:#5e7664;margin-top:4px}
+.quiz-dialog.submitted .quiz-body input{pointer-events:none}
+@media(max-width:700px){.challenge-grid{grid-template-columns:1fr}.challenge-card{min-height:112px}.quiz-modal{padding:8px}.quiz-dialog{max-height:96vh}.quiz-head,.quiz-body,.quiz-foot{padding-left:13px;padding-right:13px}.tf-options{grid-template-columns:1fr}}
+@media(min-width:900px){.challenge-card{min-height:145px;padding:17px}.challenge-card strong{font-size:15px}}
+
+
+/* Unified challenge cards and quiz modal, aligned with approved reference layouts */
+.challenge-intro{padding:12px 15px 2px;color:#66776e;font-size:12px}
+.challenge-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;padding:12px 14px 15px}
+.challenge-card{min-height:132px;padding:15px;gap:7px;border-radius:14px}
+.challenge-card span{font-size:10px;letter-spacing:0;text-transform:none}
+.challenge-card strong{font-size:14px;line-height:1.35}
+.challenge-card small{font-size:10px;color:#7a8981;font-weight:750;letter-spacing:.02em}.challenge-card em{font-size:12px;font-weight:750;margin-top:0}
+.quiz-modal{padding:14px;background:#10251dcc}
+.quiz-dialog{width:min(960px,100%);max-height:94vh;border-radius:18px}
+.quiz-head{padding:16px 20px;background:linear-gradient(110deg,#174b38,#267b50);color:#fff;border:0}
+.quiz-head small{display:block;color:#d7eee0;font-size:10px;letter-spacing:.02em;font-weight:500}
+.quiz-head h2{margin:3px 0 0;color:#fff;font-size:19px;text-transform:uppercase}
+.quiz-close{flex:0 0 auto;width:auto;min-width:72px;height:38px;padding:0 13px;border-radius:10px;background:#ffffff28;color:#fff;font-size:13px}
+.quiz-body{padding:12px 20px 16px;overflow:auto}
+.quiz-instruction{display:flex;justify-content:space-between;gap:12px;color:#7a8580;font-size:12px;margin:2px 0 12px}
+.question{padding:14px 15px;margin:0 0 12px;border:1px solid #e0e5e1;border-radius:15px;background:#fff}
+.question:last-child{border-bottom:1px solid #e0e5e1}
+.question h3{font-size:13px;line-height:1.55;margin:0 0 10px;color:#263b32}
+.qtag{font-size:13px;color:#263b32;font-weight:800;margin-right:4px}
+.option{display:flex;gap:9px;align-items:center;padding:9px 10px;margin:0 0 7px;border:1px solid #e0e5e1;border-radius:11px;font-size:12px;line-height:1.45;cursor:pointer}
+.option:last-child{margin-bottom:0}
+.option:hover{background:#f5faf6;border-color:#c7d8cc}
+.option input{margin:0 2px 0 0;accent-color:#258653;flex:0 0 auto}
+.tf-list{display:grid;gap:7px}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:4px 2px}
+.tf-statement{font-size:12px;line-height:1.45}
+.tf-choices{display:flex;justify-content:flex-end;gap:14px;white-space:nowrap}
+.tf-choices label{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+.tf-choices input{accent-color:#258653;margin:0}
+.short-answer{display:flex;align-items:center;gap:9px;margin-top:10px}
+.short-input{width:188px;max-width:65%;padding:11px 12px;border:1px solid #cfd8d2;border-radius:10px;font:inherit;font-size:13px}
+.short-unit{font-size:12px;color:#78847d}
+.quiz-foot{justify-content:center;padding:12px 20px 16px;border:0;background:#fff}
+.quiz-foot span{display:none}
+.quiz-foot button{flex:0 1 325px;min-height:48px;border-radius:11px;background:#258653;font-size:13px}
+.quiz-result{margin:0 20px 16px;border-radius:10px;background:#f2f8f3;border:1px solid #d7e9da;text-align:center}
+@media(max-width:700px){
+ .challenge-grid{grid-template-columns:1fr}
+ .quiz-modal{padding:6px}.quiz-dialog{max-height:97vh;border-radius:14px}
+ .quiz-head{padding:13px 14px}.quiz-head h2{font-size:15px}.quiz-close{min-width:64px;height:35px}
+ .quiz-body{padding:10px 12px 14px}.question{padding:12px;margin-bottom:10px}
+ .tf-row{grid-template-columns:minmax(0,1fr) 112px;gap:5px}.tf-choices{gap:8px}.tf-choices label{font-size:11px}
+ .quiz-foot{padding:8px 12px 13px}.quiz-foot button{flex-basis:100%;max-width:325px}
+}
+
+
+/* Final typography and challenge-card proportions agreed with the reference */
+@media (min-width: 900px){
+  .ph b,#challengePanel > .ph b{font-size:13px !important;font-weight:800;letter-spacing:.02em}
+  #landingPanel .ph b{font-size:13px !important}
+  #challengePanel > .ph{padding:12px 16px}
+  #challengePanel .challenge-card{height:96px;min-height:96px;padding:11px 14px;gap:6px}
+  #challengePanel .challenge-card strong{font-size:14px;line-height:1.3}
+  #challengePanel .challenge-card em{font-size:12px}
+}
+@media (max-width: 899px){
+  .ph b,#challengePanel > .ph b{font-size:12px;font-weight:800}
+  #challengePanel .challenge-card{min-height:100px;padding:13px 14px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">VẬT LÍ 10 · ĐỘNG HỌC</div>
+  <h1>CHUYỂN ĐỘNG NÉM NGANG</h1>
+</header>
+<main>
+<section class="panel">
+  <div class="ph"><b>THÔNG SỐ</b></div>
+  <div class="controls">
+    <div class="control-grid">
+      <div class="control"><label for="height">Độ cao H <output id="hv">20,0 m</output></label><input id="height" type="range" min="5" max="40" step=".5" value="20"></div>
+      <div class="control"><label for="speed">Vận tốc v₀ <output id="sv">12,0 m/s</output></label><input id="speed" type="range" min="2" max="25" step=".5" value="12"></div>
+      <div class="control"><label for="gravity">Gia tốc rơi tự do g <output id="gv">9,8 m/s²</output></label><input id="gravity" type="range" min="1" max="15" step=".1" value="9.8"></div>
+      <div class="control"><label for="rate">Tốc độ mô phỏng <output id="rv">1,0×</output></label><input id="rate" type="range" min=".25" max="2" step=".25" value="1"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="start">BẮT ĐẦU</button>
+      <button class="secondary" id="pause">TẠM DỪNG</button>
+      <button class="secondary" id="reset">TRỞ VỀ</button>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="vectors" checked> Hiện vectơ vận tốc</label>
+      <label><input type="checkbox" id="projection" checked> Hiện đường chiếu dx, dy</label>
+    </div>
+  </div>
+</section>
+
+<section class="panel model-panel">
+  <div class="ph"><b>MÔ HÌNH CHUYỂN ĐỘNG</b></div>
+  <div class="canvasbox"><canvas id="scene" width="1100" height="660" aria-label="Mô phỏng ném ngang. Nhấn hoặc kéo trên quỹ đạo để chọn vị trí của vật."></canvas></div>
+</section>
+
+<section class="panel">
+  <div class="ph"><b>I. ĐẶC ĐIỂM</b></div>
+  <div class="derivation">
+    <div class="equation-group blue-group">
+      <div class="group-name blue-name">Ox: Chuyển động thẳng đều</div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub></math></div>
+        <div class="value empty" id="vxValue">—</div>
+      </div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>d</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mi>x</mi></msub><mo>·</mo><mi>t</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>·</mo><mi>t</mi></math></div>
+        <div class="value empty" id="dxValue">—</div>
+      </div>
+    </div>
+    <div class="equation-group green-group">
+      <div class="group-name green-name">Oy: Rơi tự do</div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>a</mi><mi>y</mi></msub><mo>=</mo><mi>g</mi></math></div>
+        <div class="value empty" id="ayValue">—</div>
+      </div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mo>=</mo><mn>0</mn></math></div>
+        <div class="value empty" id="v0yValue">—</div>
+      </div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><mi>g</mi><mo>·</mo><mi>t</mi></math></div>
+        <div class="value empty" id="vyValue">—</div>
+      </div>
+      <div class="eq-row">
+        <div class="math"><math><msub><mi>d</mi><mi>y</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>·</mo><mi>g</mi><mo>·</mo><msup><mi>t</mi><mn>2</mn></msup></math></div>
+        <div class="value empty" id="dyValue">—</div>
+      </div>
+    </div>
+    <div class="equation-group orange-group">
+      <div class="group-name orange-name">Vận tốc tức thời</div>
+      <div class="speed-row">
+        <div class="math"><math><mi>v</mi><mo>=</mo><msqrt><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mi>y</mi><mn>2</mn></msubsup></mrow></msqrt></math></div>
+        <div class="value empty" id="vValue">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="landingPanel">
+  <div class="ph"><b>II. KHI VẬT CHẠM ĐẤT</b></div>
+  <div class="landing-rows">
+    <div class="landing-row">
+      <div class="landing-label">Thời gian chạm đất</div>
+      <div class="landing-equation"><div class="math"><math><msub><mi>t</mi><mi>max</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo>·</mo><mi>H</mi></mrow><mi>g</mi></mfrac></msqrt></math></div></div>
+      <div class="landing-value" id="tMaxValue">—</div>
+    </div>
+    <div class="landing-row">
+      <div class="landing-label">Vận tốc lúc chạm đất</div>
+      <div class="landing-equation"><div class="math"><math><msub><mi>v</mi><mi>max</mi></msub><mo>=</mo><msqrt><mrow><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo>(</mo><mi>g</mi><mo>·</mo><msub><mi>t</mi><mi>max</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></math></div></div>
+      <div class="landing-value" id="vMaxValue">—</div>
+    </div>
+    <div class="landing-row">
+      <div class="landing-label">Tầm ném xa</div>
+      <div class="landing-equation"><div class="math"><math><mi>L</mi><mo>=</mo><msub><msub><mi>d</mi><mi>x</mi></msub><mi>max</mi></msub><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>·</mo><msub><mi>t</mi><mi>max</mi></msub></math></div></div>
+      <div class="landing-value" id="lMaxValue">—</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel challenge-panel" id="challengePanel">
+ <div class="ph"><b>III. THỬ THÁCH</b></div>
+ <div class="challenge-grid">
+  <button class="challenge-card mc-card" data-open="mc"><strong>Phần 1. Trắc nghiệm nhiều phương án lựa chọn</strong><em>Chọn một đáp án đúng</em></button>
+  <button class="challenge-card tf-card" data-open="tf"><strong>Phần 2. Trắc nghiệm đúng – sai</strong><em>Mỗi câu gồm 4 nhận định</em></button>
+  <button class="challenge-card short-card" data-open="short"><strong>Phần 3. Trắc nghiệm trả lời ngắn</strong><em>Nhập kết quả vào ô trả lời</em></button>
+ </div>
+</section>
+<div class="quiz-modal" id="quizModal" aria-hidden="true">
+ <div class="quiz-dialog" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="quiz-head"><div><small id="quizPart">PHẦN THỬ THÁCH</small><h2 id="quizTitle">Bài luyện tập</h2></div><button type="button" class="quiz-close" id="quizClose" aria-label="Đóng">×</button></div>
+  <div class="quiz-body" id="quizBody"></div>
+  <div class="quiz-foot"><span id="quizProgress">Chưa nộp bài</span><button type="button" class="primary" id="submitQuiz">NỘP BÀI</button></div>
+  <div class="quiz-result" id="quizResult" hidden></div>
+ </div>
+</div>
+
+<div class="note">Mô hình lý tưởng: bỏ qua lực cản không khí, gia tốc rơi tự do không đổi. Có thể nhấn hoặc kéo quả cầu dọc theo quỹ đạo để chọn vị trí.</div>
+</main>
+<footer class="copyright">
+  <strong>© 2026 Thầy Minh LV</strong>
+  <p>Học liệu phục vụ mục đích giáo dục. Việc sử dụng, khai thác học liệu cho mục đích thương mại phải được chủ sở hữu quyền tương ứng cho phép, trừ các trường hợp pháp luật có quy định khác.</p>
+</footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+let time=0,playing=false,landed=false,launched=false,lastFrame=0,raf=0,dragging=false;
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',');
+const params=()=>({H:+$('height').value,v0:+$('speed').value,g:+$('gravity').value,rate:+$('rate').value});
+const calc=()=>{
+  const {H,v0,g}=params(),tMax=Math.sqrt(2*H/g),L=v0*tMax,vyMax=g*tMax;
+  return {H,v0,g,tMax,L,vyMax,vMax:Math.hypot(v0,vyMax)};
+};
+function updateControls(){
+  const p=params();
+  $('hv').textContent=fmt(p.H,1)+' m';
+  $('sv').textContent=fmt(p.v0,1)+' m/s';
+  $('gv').textContent=fmt(p.g,1)+' m/s²';
+  $('rv').textContent=fmt(p.rate,2)+'×';
+}
+function setValue(id,n,unit,d=2){
+  const el=$(id);
+  el.textContent=launched?fmt(n,d)+' '+unit:'—';
+  el.classList.toggle('empty',!launched);
+}
+function updateInstant(){
+  const {H,v0,g}=params();
+  const t=Math.min(time,Math.sqrt(2*H/g));
+  if(!launched){
+    ['vxValue','dxValue','ayValue','v0yValue','vyValue','dyValue','vValue'].forEach(id=>{ $(id).textContent='—';$(id).classList.add('empty'); });
+    return;
+  }
+  const vx=v0,dx=v0*t,ay=g,v0y=0,vy=g*t,dy=.5*g*t*t,v=Math.hypot(vx,vy);
+  setValue('vxValue',vx,'m/s');
+  setValue('dxValue',dx,'m');
+  setValue('ayValue',ay,'m/s²');
+  setValue('v0yValue',v0y,'m/s');
+  setValue('vyValue',vy,'m/s');
+  setValue('dyValue',dy,'m');
+  setValue('vValue',v,'m/s');
+}
+function updateLanding(){
+  const p=calc();
+  if(landed){
+    $('tMaxValue').textContent=fmt(p.tMax)+' s';
+    $('vMaxValue').textContent=fmt(p.vMax)+' m/s';
+    $('lMaxValue').textContent=fmt(p.L)+' m';
+  }else{
+    $('tMaxValue').textContent='—';$('vMaxValue').textContent='—';$('lMaxValue').textContent='—';
+  }
+}
+function arrow(x1,y1,x2,y2,color,width=3.5){
+  const a=Math.atan2(y2-y1,x2-x1),head=11;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-head*Math.cos(a-.48),y2-head*Math.sin(a-.48));
+  ctx.lineTo(x2-head*Math.cos(a+.48),y2-head*Math.sin(a+.48));
+  ctx.closePath();ctx.fill();
+}
+function vectorLabel(sub,x,y,color,size=16){
+  ctx.save();
+  ctx.fillStyle=color;
+  ctx.textAlign='left';
+  ctx.font='italic '+size+'px Georgia,serif';
+  ctx.fillText('v',x,y);
+  const w=ctx.measureText('v').width;
+  // Vector notation: a small arrow directly above the italic v.
+  const ay=y-size*.78, ax=x+1, ex=x+w-1;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ay);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ex,ay);ctx.lineTo(ex-4,ay-2.2);ctx.lineTo(ex-4,ay+2.2);ctx.closePath();ctx.fill();
+  if(sub){
+    ctx.font='italic '+Math.round(size*.66)+'px Georgia,serif';
+    ctx.fillText(sub,x+w-1,y+Math.round(size*.22));
+  }
+  ctx.restore();
+}
+function coordinateLabel(sub,x,y,color='#536f7e',size=17){
+  ctx.save();
+  ctx.fillStyle=color;
+  ctx.textAlign='left';
+  ctx.font='italic '+size+'px Georgia,serif';
+  ctx.fillText('d',x,y);
+  const w=ctx.measureText('d').width;
+  ctx.font='italic '+Math.round(size*.66)+'px Georgia,serif';
+  ctx.fillText(sub,x+w-1,y+Math.round(size*.22));
+  ctx.restore();
+}
+function geometry(){
+  const {H,v0,g,tMax,L}=calc(),W=canvas.width,hh=canvas.height;
+  const ground=hh-120,ox=105,right=W-28,top=18;
+  const scale=Math.min((right-ox-20)/(L*1.13),(ground-top)/(H*1.045));
+  const oy=ground-H*scale;
+  return {H,v0,g,tMax,L,W,hh,ground,ox,right,top,scale,oy,endX:ox+L*scale};
+}
+function draw(){
+  const q=geometry(),{H,v0,g,tMax,L,W,hh,ground,ox,right,scale,oy,endX}=q;
+  ctx.clearRect(0,0,W,hh);
+  const bg=ctx.createLinearGradient(0,0,0,hh);
+  bg.addColorStop(0,'#f2f8fb');bg.addColorStop(1,'#ffffff');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,hh);
+
+  // Ground and its hatch marks.
+  ctx.fillStyle='#f0f3f1';ctx.fillRect(0,ground,W,hh-ground);
+  ctx.strokeStyle='#344b58';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(18,ground);ctx.lineTo(W-12,ground);ctx.stroke();
+  ctx.lineWidth=1.35;
+  for(let hx=22;hx<W-15;hx+=16){
+    ctx.beginPath();ctx.moveTo(hx,ground+2);ctx.lineTo(hx-9,ground+11);ctx.stroke();
+  }
+
+  // Coordinate axes. The height ruler/wall is intentionally omitted; only H remains.
+  ctx.strokeStyle='#294757';ctx.lineWidth=2.3;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(right,oy);ctx.moveTo(ox,oy-3);ctx.lineTo(ox,hh-14);ctx.stroke();
+  arrow(right-18,oy,right+2,oy,'#294757',2);
+  arrow(ox,hh-37,ox,hh-13,'#294757',2);
+  ctx.fillStyle='#203c4d';ctx.font='bold 17px system-ui';
+  ctx.fillText('x',right+5,oy+5);ctx.fillText('y',ox-23,hh-43);ctx.fillText('O',ox-27,oy+5);
+
+  // Simple H dimension line with arrowheads, no ruler ticks or shaded strip.
+  const hx=ox-30;
+  ctx.strokeStyle='#6d8490';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(hx,oy+7);ctx.lineTo(hx,ground-7);ctx.stroke();
+  arrow(hx,oy+15,hx,oy+3,'#6d8490',1.35);
+  arrow(hx,ground-15,hx,ground-3,'#6d8490',1.35);
+  ctx.fillStyle='#36576a';ctx.font='bold 17px system-ui';ctx.textAlign='center';
+  ctx.fillText('H',ox-52,(oy+ground)/2+6);ctx.textAlign='left';
+
+  const tc=Math.max(0,Math.min(time,tMax));
+  const x=ox+v0*tc*scale,y=oy+.5*g*tc*tc*scale;
+
+  // Draw the travelled part of the parabolic trajectory.
+  if(launched){
+    ctx.beginPath();ctx.strokeStyle='#258653';ctx.lineWidth=3;ctx.lineCap='round';
+    for(let i=0;i<=160;i++){
+      const ti=tc*i/160,px=ox+v0*ti*scale,py=oy+.5*g*ti*ti*scale;
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    }
+    ctx.stroke();
+  }
+
+  // dx and dy are coordinates of P=(dx,dy), not dimension arrows.
+  // The dashed vertical guide meets Ox at (dx,0); horizontal guide meets Oy at (0,dy).
+  if(launched && $('projection').checked){
+    ctx.save();
+    ctx.setLineDash([7,6]);
+    ctx.strokeStyle='#899ca6';
+    ctx.lineWidth=1.8;
+    ctx.beginPath();
+    ctx.moveTo(x,y); ctx.lineTo(x,oy);
+    ctx.moveTo(ox,y); ctx.lineTo(x,y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if(x-ox>24){
+      coordinateLabel('x',x-7,Math.max(oy-10,18));
+    }
+    if(y-oy>24){
+      coordinateLabel('y',ox+9,y-7);
+    }
+    ctx.restore();
+  }
+
+  // Velocity vector triangle/parallelogram. All vectors use the same scale:
+  // v = vx + vy and the resultant is exactly tangent to the parabola.
+  if(launched && $('vectors').checked){
+    const vx=v0,vy=g*tc;
+    const roomX=Math.max(10,right-x-30),roomY=Math.max(10,hh-18-y);
+    const k=Math.min(2.7,roomX/Math.max(vx,.001),roomY/Math.max(vy,.001));
+    const dxv=vx*k,dyv=vy*k,tx=x+dxv,ty=y+dyv;
+    if(tc>.012){
+      ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle='#9aaab3';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(tx,y);ctx.lineTo(tx,ty);ctx.moveTo(x,ty);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
+    }
+    arrow(x,y,tx,y,'#258653',2.7);
+    vectorLabel(tc<.012?'0':'x',Math.min(tx+5,right-27),y-7,'#26764e',16);
+    if(tc>.012){
+      arrow(x,y,x,ty,'#287bba',2.7);
+      vectorLabel('y',Math.min(x+8,right-28),Math.min(ty+17,hh-22),'#287bba',16);
+    }
+    arrow(x,y,tx,ty,'#cf4148',2.9);
+    vectorLabel('',Math.min(tx+5,right-20),Math.min(ty+4,hh-22),'#a92f38',16);
+  }
+
+  // Ball.
+  ctx.save();ctx.shadowColor='#29495b55';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+  const ball=ctx.createRadialGradient(x-1.7,y-1.7,.8,x,y,4.2);
+  ball.addColorStop(0,'#fff3dc');ball.addColorStop(.4,'#f5a34c');ball.addColorStop(1,'#bf651f');
+  ctx.fillStyle=ball;ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fill();ctx.restore();
+
+  // At the ground, show the landing point and horizontal range L.
+  if(landed){
+    const yy=ground+23;ctx.strokeStyle='#526d7c';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(ox,yy);ctx.lineTo(endX,yy);ctx.stroke();
+    arrow(ox+11,yy,ox+1,yy,'#526d7c',1.3);arrow(endX-11,yy,endX-1,yy,'#526d7c',1.3);
+    ctx.fillStyle='#3d5d70';ctx.font='bold 15px Georgia,serif';
+    ctx.textAlign='center';ctx.fillText('L',Math.min((ox+endX)/2,right-12),yy+18);ctx.textAlign='left';
+  }
+
+  ctx.fillStyle='#36586b';ctx.font='bold 13px system-ui';
+  ctx.textAlign='right';ctx.fillText('t = '+fmt(tc)+' s',W-13,20);ctx.textAlign='left';
+}
+function refresh(){
+  updateControls();updateInstant();updateLanding();draw();
+}
+function stopPlayback(){
+  playing=false;cancelAnimationFrame(raf);raf=0;
+}
+function setSelectedTime(t){
+  stopPlayback();launched=true;
+  const tMax=calc().tMax;
+  time=Math.max(0,Math.min(t,tMax));
+  landed=time>=tMax-1e-4;
+  refresh();
+}
+function nearestTime(px,py){
+  const q=geometry();let bestT=0,bestD=Infinity;
+  const count=240;
+  for(let i=0;i<=count;i++){
+    const t=q.tMax*i/count;
+    const sx=q.ox+q.v0*t*q.scale,sy=q.oy+.5*q.g*t*t*q.scale;
+    const d=(sx-px)**2+(sy-py)**2;
+    if(d<bestD){bestD=d;bestT=t;}
+  }
+  return {t:bestT,distance:Math.sqrt(bestD)};
+}
+function canvasPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+}
+canvas.addEventListener('pointerdown',e=>{
+  const p=canvasPoint(e),near=nearestTime(p.x,p.y);
+  if(near.distance<46){
+    dragging=true;canvas.setPointerCapture(e.pointerId);setSelectedTime(near.t);
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const p=canvasPoint(e),near=nearestTime(p.x,p.y);
+  setSelectedTime(near.t);
+});
+canvas.addEventListener('pointerup',()=>{dragging=false});
+canvas.addEventListener('pointercancel',()=>{dragging=false});
+
+function frame(now){
+  if(!playing)return;
+  if(!lastFrame)lastFrame=now;
+  const dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;
+  time+=dt*params().rate;
+  if(time>=calc().tMax){time=calc().tMax;landed=true;stopPlayback();}
+  refresh();
+  if(playing)raf=requestAnimationFrame(frame);
+}
+$('start').addEventListener('click',()=>{
+  if(landed){time=0;landed=false;}
+  stopPlayback();launched=true;playing=true;lastFrame=0;
+  refresh();raf=requestAnimationFrame(frame);
+});
+$('pause').addEventListener('click',()=>{stopPlayback();refresh()});
+$('reset').addEventListener('click',()=>{
+  stopPlayback();time=0;landed=false;launched=false;lastFrame=0;refresh();
+});
+['height','speed','gravity','rate'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    if(id!=='rate'){stopPlayback();time=0;landed=false;launched=false;}
+    refresh();
+  });
+});
+['vectors','projection'].forEach(id=>$(id).addEventListener('change',draw));
+refresh();
+
+// Practice challenge: independently authored items, checked against projectile-motion relations.
+const quizData={
+ mc:{title:'Trắc nghiệm nhiều phương án lựa chọn',part:'PHẦN 1 · 10 CÂU',questions:[
+ {level:'Nhận biết',q:'Trong chuyển động ném ngang, bỏ qua sức cản không khí, phát biểu nào sau đây mô tả đúng phương của vectơ vận tốc tại một điểm trên quỹ đạo?',o:['Luôn nằm ngang.','Luôn thẳng đứng hướng xuống.','Trùng với tiếp tuyến của quỹ đạo tại điểm đó.','Luôn vuông góc với tiếp tuyến của quỹ đạo.'],a:2},
+ {level:'Nhận biết',q:'Quỹ đạo của một vật được ném theo phương ngang, khi bỏ qua sức cản không khí, có dạng',o:['Đường thẳng nằm ngang.','Đường thẳng nghiêng.','Đường tròn.','Đường parabol.'],a:3},
+ {level:'Nhận biết',q:'Khi bỏ qua sức cản không khí, trong suốt quá trình chuyển động ném ngang, đại lượng nào sau đây không đổi?',o:['Thành phần vận tốc theo phương ngang.','Thành phần vận tốc theo phương thẳng đứng.','Độ lớn vận tốc tổng hợp.','Độ cao của vật so với mặt đất.'],a:0},
+ {level:'Thông hiểu',q:'Hai vật ở cùng độ cao, được thả rơi và ném ngang đồng thời từ trạng thái ban đầu có thành phần vận tốc thẳng đứng bằng 0. Bỏ qua sức cản không khí. Kết luận nào đúng?',o:['Vật ném ngang chạm đất trước vì có vận tốc ban đầu lớn hơn.','Vật thả rơi chạm đất trước vì không chuyển động ngang.','Hai vật chạm đất cùng lúc.','Không thể so sánh nếu chưa biết khối lượng.'],a:2},
+ {level:'Thông hiểu',q:'Một vật được ném ngang. Sau 1,2 s, độ dịch chuyển theo phương thẳng đứng của vật có độ lớn xấp xỉ bao nhiêu? Lấy g = 9,8 m/s² và giả sử vật chưa chạm đất.',o:['5,9 m.','7,1 m.','9,8 m.','14,1 m.'],a:1},
+ {level:'Thông hiểu',q:'Một vật được ném ngang và chạm đất sau 2,5 s. Bỏ qua sức cản không khí, lấy g = 9,8 m/s². Độ cao ban đầu của vật xấp xỉ bằng',o:['12,3 m.','24,5 m.','30,6 m.','61,3 m.'],a:2},
+ {level:'Thông hiểu',q:'Một vật được ném ngang từ độ cao 9,0 m và có tầm xa 18 m. Lấy g = 9,8 m/s², bỏ qua sức cản không khí. Tốc độ ném ban đầu xấp xỉ bằng',o:['9,0 m/s.','11,0 m/s.','13,3 m/s.','18,0 m/s.'],a:2},
+ {level:'Vận dụng',q:'Một vận động viên mô tô địa hình rời khỏi mép dốc theo phương ngang ở độ cao 1,25 m và chạm đất cách chân đường thẳng đứng qua điểm rời dốc 10 m. Lấy g = 10 m/s². Tốc độ theo phương ngang lúc rời dốc là',o:['10 m/s.','15 m/s.','20 m/s.','25 m/s.'],a:2},
+ {level:'Vận dụng',q:'Một vật được ném ngang với tốc độ đầu 20 m/s. Chọn gốc tọa độ tại điểm ném, trục Ox nằm ngang theo chiều ném, trục Oy thẳng đứng hướng xuống. Lấy g = 10 m/s². Phương trình quỹ đạo là',o:['y = x²/20.','y = x²/40.','y = x²/80.','y = x²/160.'],a:2},
+ {level:'Vận dụng',q:'Một vật được ném ngang với tốc độ đầu 20 m/s. Tại thời điểm nào thì vectơ vận tốc hợp với phương thẳng đứng một góc 60°? Lấy g = 10 m/s².',o:['0,58 s.','1,15 s.','1,73 s.','3,46 s.'],a:1}
+ ]},
+ tf:{title:'Trắc nghiệm đúng – sai',part:'PHẦN 2 · 2 CÂU × 4 Ý',questions:[
+ {q:'Một quả bóng được ném theo phương ngang từ một vị trí cao hơn mặt đất. Bỏ qua sức cản không khí. Xét các nhận định sau:',items:[['Theo phương ngang, quả bóng chuyển động thẳng đều.',true],['Thành phần vận tốc ban đầu theo phương thẳng đứng bằng 0.',true],['Độ lớn vận tốc của quả bóng không đổi trong suốt quá trình chuyển động.',false],['Sau 1,0 s kể từ lúc ném, độ dịch chuyển theo phương thẳng đứng có độ lớn 4,9 m. Lấy g = 9,8 m/s².',true]]},
+ {q:'Hai quả cầu được ném ngang từ cùng một độ cao, cùng thời điểm nhưng có vận tốc ném ban đầu khác nhau. Bỏ qua sức cản không khí và coi g không đổi:',items:[['Hai quả cầu có thời gian rơi bằng nhau.',true],['Tại cùng một thời điểm kể từ lúc ném, hai quả cầu có cùng thành phần vận tốc theo phương thẳng đứng.',true],['Quả cầu có vận tốc ném ban đầu lớn hơn luôn có độ lớn vận tốc tổng hợp lớn hơn tại mọi thời điểm sau khi ném.',true],['Gia tốc rơi của quả cầu phụ thuộc vào vận tốc ném ban đầu.',false]]}
+ ]},
+ short:{title:'Trắc nghiệm trả lời ngắn',part:'PHẦN 3 · 3 CÂU',questions:[
+ {q:'Một vật được ném ngang từ độ cao 20 m với tốc độ đầu 12 m/s. Bỏ qua sức cản không khí, lấy g = 10 m/s². Tính tầm xa của vật. Nhập kết quả theo đơn vị mét, làm tròn đến hàng phần mười.',a:24,tol:0.05,unit:'m'},
+ {q:'Một vật được ném ngang từ độ cao 45 m với tốc độ đầu 15 m/s. Bỏ qua sức cản không khí, lấy g = 10 m/s². Tính độ lớn vận tốc của vật ngay trước khi chạm đất. Nhập kết quả theo đơn vị m/s, làm tròn đến hàng phần mười.',a:33.5,tol:0.05,unit:'m/s'},
+ {q:'Một vật được ném ngang từ độ cao 200 m với tốc độ đầu 20 m/s. Chọn gốc tọa độ tại điểm ném, Ox nằm ngang theo chiều ném, Oy thẳng đứng hướng xuống. Lấy g = 10 m/s². Tính độ dịch chuyển theo phương thẳng đứng khi vật đã dịch chuyển 120 m theo phương ngang. Nhập kết quả theo đơn vị mét.',a:180,tol:0.05,unit:'m'}
+ ]}
+};
+const modal=document.getElementById('quizModal'),body=document.getElementById('quizBody'),title=document.getElementById('quizTitle'),part=document.getElementById('quizPart'),progress=document.getElementById('quizProgress'),result=document.getElementById('quizResult'),submit=document.getElementById('submitQuiz');let activeQuiz=null,submitted=false;
+function renderQuiz(key){activeQuiz=quizData[key];submitted=false;title.textContent=activeQuiz.title;part.textContent=activeQuiz.part;result.hidden=true;result.textContent='';submit.hidden=false;body.innerHTML='';document.querySelector('.quiz-dialog').classList.remove('submitted');
+ const instruction=document.createElement('div');instruction.className='quiz-instruction';instruction.innerHTML='<span>Hoàn thành các câu hỏi rồi nộp bài.</span><span>'+ (key==='mc'?10:key==='tf'?2:3)+' câu</span>';body.appendChild(instruction);
+ activeQuiz.questions.forEach((q,i)=>{const sec=document.createElement('section');sec.className='question';const h=document.createElement('h3');h.textContent='Câu '+(i+1)+'. '+q.q;sec.appendChild(h);
+ if(q.o){q.o.forEach((o,j)=>{const lab=document.createElement('label');lab.className='option';const inp=document.createElement('input');inp.type='radio';inp.name='mc'+i;inp.value=j;const txt=document.createElement('span');txt.textContent=String.fromCharCode(65+j)+'. '+o;lab.append(inp,txt);sec.appendChild(lab)})}
+ else if(q.items){const list=document.createElement('div');list.className='tf-list';q.items.forEach((it,j)=>{const row=document.createElement('div');row.className='tf-row';const statement=document.createElement('div');statement.className='tf-statement';statement.textContent=String.fromCharCode(97+j)+') '+it[0];const choices=document.createElement('div');choices.className='tf-choices';[['Đúng','true'],['Sai','false']].forEach(([label,value])=>{const lab=document.createElement('label');const inp=document.createElement('input');inp.type='radio';inp.name='tf'+i+'_'+j;inp.value=value;const span=document.createElement('span');span.textContent=label;lab.append(inp,span);choices.appendChild(lab)});row.append(statement,choices);list.appendChild(row)});sec.appendChild(list)}
+ else {const wrap=document.createElement('div');wrap.className='short-answer';const inp=document.createElement('input');inp.className='short-input';inp.type='text';inp.inputMode='decimal';inp.placeholder='Nhập kết quả';inp.id='short'+i;const unit=document.createElement('span');unit.className='short-unit';unit.textContent=q.unit;wrap.append(inp,unit);sec.appendChild(wrap)}
+ body.appendChild(sec);
+ });progress.textContent='Hoàn thành câu trả lời rồi nhấn Nộp bài';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';body.scrollTop=0;}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>renderQuiz(b.dataset.open)));
+function closeQuiz(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+document.getElementById('quizClose').addEventListener('click',closeQuiz);modal.addEventListener('click',e=>{if(e.target===modal)closeQuiz()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeQuiz()});
+submit.addEventListener('click',()=>{if(!activeQuiz||submitted)return;let correct=0,total=0;
+ activeQuiz.questions.forEach((q,i)=>{if(q.o){total++;const v=body.querySelector('input[name="mc'+i+'"]:checked');if(v&&Number(v.value)===q.a)correct++}
+ else if(q.items){q.items.forEach((it,j)=>{total++;const v=body.querySelector('input[name="tf'+i+'_'+j+'"]:checked');if(v&&((v.value==='true')===it[1]))correct++})}
+ else {total++;const raw=(document.getElementById('short'+i).value||'').trim().replace(/\s/g,'').replace(',','.');const val=Number(raw);if(raw!==''&&Number.isFinite(val)&&Math.abs(val-q.a)<=q.tol)correct++}
+ });submitted=true;document.querySelector('.quiz-dialog').classList.add('submitted');body.querySelectorAll('input').forEach(x=>x.disabled=true);submit.hidden=true;progress.textContent='Đã nộp bài';result.hidden=false;result.textContent='Kết quả: '+correct+'/'+total+' câu đúng. ';const small=document.createElement('small');small.textContent='Phần đáp án và lời giải chưa hiển thị.';result.appendChild(small);result.scrollIntoView({block:'nearest'});
+});
+})();
+</script>
+</body>
+</html>
+<style>
+/* Final challenge-panel alignment based on the approved reference */
+#challengePanel > .ph{padding:16px 20px;border-bottom:1px solid #dce5df}
+#challengePanel > .ph b{font-size:15px;letter-spacing:.02em}
+#challengePanel .challenge-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;padding:11px 14px 15px}
+#challengePanel .challenge-card{min-height:132px;height:132px;justify-content:flex-start;gap:9px;padding:17px 15px;border-radius:14px}
+#challengePanel .challenge-card strong{font-size:14px;line-height:1.4}
+#challengePanel .challenge-card em{margin-top:0;font-size:12px;line-height:1.4}
+@media(max-width:700px){#challengePanel .challenge-grid{grid-template-columns:1fr}#challengePanel .challenge-card{height:auto;min-height:112px}}
+
+/* Final typography and challenge-card proportions agreed with the reference */
+@media (min-width: 900px){
+  .ph b,#challengePanel > .ph b{font-size:13px !important;font-weight:800;letter-spacing:.02em}
+  #landingPanel .ph b{font-size:13px !important}
+  #challengePanel > .ph{padding:12px 16px}
+  #challengePanel .challenge-card{height:96px;min-height:96px;padding:11px 14px;gap:6px}
+  #challengePanel .challenge-card strong{font-size:14px;line-height:1.3}
+  #challengePanel .challenge-card em{font-size:12px}
+}
+@media (max-width: 899px){
+  .ph b,#challengePanel > .ph b{font-size:12px;font-weight:800}
+  #challengePanel .challenge-card{min-height:100px;padding:13px 14px}
+}
+
+</style>
